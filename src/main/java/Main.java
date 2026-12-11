@@ -18,9 +18,9 @@ public class Main {
       serverSocket.setReuseAddress(true);
       // Wait for connection from client.
       clientSocket = serverSocket.accept();
-      if (args[0] == "PING") {
+      // if (args[0] == "PING") {
         clientSocket.getOutputStream().write("+PONG/r/n".getBytes());
-      }
+      // }
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
     } finally {
