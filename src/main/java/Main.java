@@ -18,9 +18,16 @@ public class Main {
       serverSocket.setReuseAddress(true);
       // Wait for connection from client.
       clientSocket = serverSocket.accept();
-      // if (args[0] == "PING") {
+
+      // initialize buffer and bytesToRead to read input from the client
+      bytes[] buffer = new bytes[1024];
+      int bytesToRead;
+
+      // wrap the read() in a loop to keep reading until client disconnects
+      // client is disconnected when read returns -1
+      while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
         clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-      // }
+      }
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
     } finally {
