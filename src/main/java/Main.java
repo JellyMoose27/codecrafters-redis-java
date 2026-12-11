@@ -20,7 +20,7 @@ public class Main {
       clientSocket = serverSocket.accept();
 
       // initialize buffer and bytesToRead to read input from the client
-      bytes[] buffer = new bytes[1024];
+      byte[] buffer = new byte[1024];
       int bytesToRead;
 
       // wrap the read() in a loop to keep reading until client disconnects
