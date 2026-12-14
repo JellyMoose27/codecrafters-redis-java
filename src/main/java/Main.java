@@ -49,7 +49,7 @@ public class Main {
           try {
             // initialize buffer and bytesToRead to read input from the client
             byte[] buffer = new byte[1024];
-            int bytesToRead = 0;
+            int bytesToRead;
 
             /*
             wrap the read() in a loop to keep reading until client disconnects
