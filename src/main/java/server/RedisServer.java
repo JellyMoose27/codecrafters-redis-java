@@ -77,11 +77,13 @@ public class RedisServer {
                 String command = new String(buffer, 0, bytesToRead);
                 System.out.println("Command read from the buffer was " + command);
                 String[] commandArray = command.split(NEW_LINE);
-                for (String cmd : commandArray){
-                    System.out.println("String read from the buffer was " + cmd);
+                if (commandArray[2] == "ECHO") {
+                    String output = "$" + commandArray[4].length + NEW_LINE + commandArray[4] + NEW_LINE;
+                    clientSocket.getOutputStream().write(output.getBytes());
+                } else {
+                    clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+                    clientSocket.getOutputStream().flush();
                 }
-                clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-                clientSocket.getOutputStream().flush();
             }
 
             clientSocket.close();
