@@ -73,19 +73,23 @@ public class RedisServer {
             client is disconnected when read returns -1
             */ 
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
-                // TODO: Parse the bytes into a readable string
                 String command = new String(buffer, 0, bytesToRead);
-                System.out.println("Command read from the buffer was " + command);
+
+                // split the message into an array of readable commands for easier parsing
                 String[] commandArray = command.split(NEW_LINE);
-                System.out.println("Command to look for is " + commandArray[2]);
-                if (commandArray[2].toUpperCase().contains("ECHO")) {
-                    System.out.println("Attempting to write output");
-                    String output = "$" + commandArray[4].length() + NEW_LINE + commandArray[4] + NEW_LINE;
-                    clientSocket.getOutputStream().write(output.getBytes());
-                    clientSocket.getOutputStream().flush();
-                } else {
-                    clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-                    clientSocket.getOutputStream().flush();
+
+                switch (commandArray[2].toUpperCase()) {
+                    case "PING":
+                        clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+                        clientSocket.getOutputStream().flush();
+                        break;
+                    case "ECHO":
+                        String output = "$" + commandArray[4].length() + NEW_LINE + commandArray[4] + NEW_LINE;
+                        clientSocket.getOutputStream().write(output.getBytes());
+                        clientSocket.getOutputStream().flush();
+                        break;
+                    default:
+                        throw new IllegalStateException("Unexpected value: " + commandArray[2].toUpperCase());
                 }
             }
 
