@@ -29,11 +29,16 @@ public class Main {
       //   clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
       // }
 
-      do {
+      // do {
+      //   bytesToRead = clientSocket.getInputStream().read(buffer);
+      //   clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+      // } while (bytesToRead != -1);
+
+      while (true) {
         bytesToRead = clientSocket.getInputStream().read(buffer);
         clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-      } while (bytesToRead != -1);
-      
+      }
+
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
     } finally {
