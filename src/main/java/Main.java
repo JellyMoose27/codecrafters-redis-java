@@ -12,7 +12,7 @@ public class Main {
 
     //  Uncomment the code below to pass the first stage
     ServerSocket serverSocket = null;
-    Socket clientSocket = null;
+    // Socket clientSocket = null;
     int port = 6379;
     try {
       serverSocket = new ServerSocket(port);
@@ -71,13 +71,13 @@ public class Main {
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
     } finally {
-      try {
-        if (clientSocket != null) {
-          clientSocket.close();
-        }
-      } catch (IOException e) {
-        System.out.println("IOException: " + e.getMessage());
-      }
+      // try {
+      //   if (clientSocket != null) {
+      //     clientSocket.close();
+      //   }
+      // } catch (IOException e) {
+      //   System.out.println("IOException: " + e.getMessage());
+      // }
     }
   }
 }
