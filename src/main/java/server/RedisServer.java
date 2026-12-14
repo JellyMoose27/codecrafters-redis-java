@@ -78,6 +78,7 @@ public class RedisServer {
                 System.out.println("Command read from the buffer was " + command);
                 String[] commandArray = command.split(NEW_LINE);
                 if (commandArray[2] == "ECHO") {
+                    System.out.println("Attempting to write output");
                     String output = "$" + commandArray[4].length() + NEW_LINE + commandArray[4] + NEW_LINE;
                     clientSocket.getOutputStream().write(output.getBytes());
                     clientSocket.getOutputStream().flush();
