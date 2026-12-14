@@ -74,9 +74,12 @@ public class RedisServer {
             */ 
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
                 // TODO: Parse the bytes into a readable string
-                System.out.println("Bytes read from the buffer was " + bytesToRead);
                 String command = new String(buffer, 0, bytesToRead);
                 System.out.println("Command read from the buffer was " + command);
+                String[] commandArray = command.split(NEW_LINE);
+                for (String cmd : commandArray){
+                    System.out.println("String read from the buffer was " + cmd);
+                }
                 clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
                 clientSocket.getOutputStream().flush();
             }
