@@ -12,7 +12,7 @@ public class Main {
 
     //  Uncomment the code below to pass the first stage
     ServerSocket serverSocket = null;
-    Socket clientSocket = null;
+    //  clientSocket = null;
     int port = 6379;
     try {
       serverSocket = new ServerSocket(port);
@@ -31,7 +31,7 @@ public class Main {
       ExecutorService executor = Executors.newFixedThreadPool(10);
       while (true) {
         // Wait for connection from client.
-        clientSocket = serverSocket.accept();
+        Socket clientSocket = serverSocket.accept();
         
         /*
         Thread(Runnable object)
