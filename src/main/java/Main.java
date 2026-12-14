@@ -58,6 +58,8 @@ public class Main {
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
               clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
             }
+
+            clientSocket.close();
           } catch (IOException e) {
             e.printStackTrace();
           }
