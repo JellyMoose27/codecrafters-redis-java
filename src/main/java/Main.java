@@ -62,7 +62,7 @@ public class Main {
           }
         });
         
-        clientThread.start();
+        // clientThread.start();
       }
 
     } catch (IOException e) {
