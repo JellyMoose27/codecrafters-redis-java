@@ -27,7 +27,7 @@ public class Main {
 
       The threads pool will exist until shutdown() is called, which shuts down all thread
       */ 
-      ExecutorService executor = Executor.newFixedThreadPool(10);
+      ExecutorService executor = Executors.newFixedThreadPool(10);
       while (true) {
         // Wait for connection from client.
         clientSocket = serverSocket.accept();
