@@ -31,7 +31,7 @@ public class Main {
 
       do {
         bytesToRead = clientSocket.getInputStream().read(buffer);
-      } while (bytesToRead != -1)
+      } while (bytesToRead != -1);
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
     } finally {
