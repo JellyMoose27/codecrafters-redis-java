@@ -1,7 +1,6 @@
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.lang.Thread;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
 
@@ -10,9 +9,7 @@ public class Main {
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     System.out.println("Logs from your program will appear here!");
 
-    //  Uncomment the code below to pass the first stage
     ServerSocket serverSocket = null;
-    // Socket clientSocket = null;
     int port = 6379;
     try {
       serverSocket = new ServerSocket(port);
@@ -21,14 +18,16 @@ public class Main {
       serverSocket.setReuseAddress(true);
       
       /*
-      Creates a maximum of 10 worker threads to handle client tasks 
+      newFixedThreadPool: Creates a maximum of 10 worker threads to handle client tasks 
       Tasks are handled by resusing this amount of threads, if all threads
       are occupied then new tasks are placed in a queue until one of them becomes
       available.
 
       The threads pool will exist until shutdown() is called, which shuts down all thread
+
+      newVirtualThreadPerTaskExecutor() -> Create a virutal thread for every task submitted
       */ 
-      ExecutorService executor = Executors.newFixedThreadPool(10);
+      ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
       while (true) {
         // Wait for connection from client.
         Socket clientSocket = serverSocket.accept();
@@ -57,6 +56,7 @@ public class Main {
             */ 
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
               clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+              clientSocket.getOutputStream().flush();
             }
 
             clientSocket.close();
@@ -64,20 +64,10 @@ public class Main {
             e.printStackTrace();
           }
         });
-        
-        // clientThread.start();
       }
 
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
-    } finally {
-      // try {
-      //   if (clientSocket != null) {
-      //     clientSocket.close();
-      //   }
-      // } catch (IOException e) {
-      //   System.out.println("IOException: " + e.getMessage());
-      // }
     }
   }
 }
