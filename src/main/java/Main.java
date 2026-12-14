@@ -21,13 +21,17 @@ public class Main {
 
       // initialize buffer and bytesToRead to read input from the client
       byte[] buffer = new byte[1024];
-      int bytesToRead;
+      int bytesToRead = 0;
 
       // wrap the read() in a loop to keep reading until client disconnects
       // client is disconnected when read returns -1
-      while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
-        clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-      }
+      // while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
+      //   clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+      // }
+
+      do {
+        bytesToRead = clientSocket.getInputStream().read(buffer);
+      } while (bytesToRead != -1)
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
     } finally {
