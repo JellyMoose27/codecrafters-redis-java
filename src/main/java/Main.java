@@ -1,6 +1,8 @@
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.lang.Thread;
+import java.util.concurrent;  
 
 public class Main {
   public static void main(String[] args){
@@ -16,27 +18,51 @@ public class Main {
       // Since the tester restarts your program quite often, setting SO_REUSEADDR
       // ensures that we don't run into 'Address already in use' errors
       serverSocket.setReuseAddress(true);
-      // Wait for connection from client.
-      clientSocket = serverSocket.accept();
+      
+      /*
+      Creates a maximum of 10 worker threads to handle client tasks 
+      Tasks are handled by resusing this amount of threads, if all threads
+      are occupied then new tasks are placed in a queue until one of them becomes
+      available.
 
-      // initialize buffer and bytesToRead to read input from the client
-      byte[] buffer = new byte[1024];
-      int bytesToRead = 0;
-
-      // wrap the read() in a loop to keep reading until client disconnects
-      // client is disconnected when read returns -1
-      // while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
-      //   clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-      // }
-
-      // do {
-      //   bytesToRead = clientSocket.getInputStream().read(buffer);
-      //   clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-      // } while (bytesToRead != -1);
-
+      The threads pool will exist until shutdown() is called, which shuts down all thread
+      */ 
+      ExecutorService executor = Executor.newFixedThreadPool(10);
       while (true) {
-        bytesToRead = clientSocket.getInputStream().read(buffer);
-        clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+        // Wait for connection from client.
+        clientSocket = serverSocket.accept();
+        
+        /*
+        Thread(Runnable object)
+        Thread clientThread = new Thread(() 
+
+        Runnable has a run method, which is defined by the lambda function within
+        the Thread constructor.
+
+        Runnable is an interface that represents a task that can be executed when
+        a thread is created. While run() is the instructions to execute that task.
+        */
+        // Use ExecutorService for learning purposes
+        // submit(Runnable task) -> submits a Runnable task for execution
+        executor.submit(() -> {
+          try {
+            // initialize buffer and bytesToRead to read input from the client
+            byte[] buffer = new byte[1024];
+            int bytesToRead = 0;
+
+            /*
+            wrap the read() in a loop to keep reading until client disconnects
+            client is disconnected when read returns -1
+            */ 
+            while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
+              clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+            }
+          } catch (IOException e) {
+            e.printStackTrace();
+          }
+        });
+        
+        clientThread.start();
       }
 
     } catch (IOException e) {
