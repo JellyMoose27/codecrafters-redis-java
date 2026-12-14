@@ -12,7 +12,7 @@ public class Main {
 
     //  Uncomment the code below to pass the first stage
     ServerSocket serverSocket = null;
-    //  clientSocket = null;
+    Socket clientSocket = null;
     int port = 6379;
     try {
       serverSocket = new ServerSocket(port);
