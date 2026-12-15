@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -74,10 +75,7 @@ public class RedisServer {
             */ 
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
                 String command = new String(buffer, 0, bytesToRead);
-                
-                for (byte b : buffer) {
-                    System.out.println("Byte in the buffer is " + b);
-                }
+                System.out.println("The buffer was " + Arrays.toString(buffer));
 
                 // split the message into an array of readable commands for easier parsing
                 String[] commandArray = command.split(NEW_LINE);
