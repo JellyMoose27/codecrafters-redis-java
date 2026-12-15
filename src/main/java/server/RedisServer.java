@@ -74,7 +74,10 @@ public class RedisServer {
             */ 
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
                 String command = new String(buffer, 0, bytesToRead);
-                System.out.println("Command was " + command);
+                
+                for (byte b : buffer) {
+                    System.out.println("Byte in the buffer is " + b);
+                }
 
                 // split the message into an array of readable commands for easier parsing
                 String[] commandArray = command.split(NEW_LINE);
