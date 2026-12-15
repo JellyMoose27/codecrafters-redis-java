@@ -1,11 +1,11 @@
 package server;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.InetSocketAddress;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RedisServer {
     private final int port;
@@ -64,7 +64,7 @@ public class RedisServer {
 
     public void handleClient(Socket clientSocket) {
         // initialize buffer and bytesToRead to read input from the client
-        try (clientSocket) {
+        try (clientSocket; clientSocket) {
             byte[] buffer = new byte[1024];
             int bytesToRead;
 
@@ -74,26 +74,25 @@ public class RedisServer {
             */ 
             while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
                 String command = new String(buffer, 0, bytesToRead);
+                System.out.println("Command was " + command);
 
                 // split the message into an array of readable commands for easier parsing
                 String[] commandArray = command.split(NEW_LINE);
 
                 switch (commandArray[2].toUpperCase()) {
-                    case "PING":
+                    case "PING" -> {
                         clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
                         clientSocket.getOutputStream().flush();
-                        break;
-                    case "ECHO":
+                    }
+                    case "ECHO" -> {
                         String output = "$" + commandArray[4].length() + NEW_LINE + commandArray[4] + NEW_LINE;
                         clientSocket.getOutputStream().write(output.getBytes());
                         clientSocket.getOutputStream().flush();
-                        break;
-                    default:
-                        throw new IllegalStateException("Unexpected value: " + commandArray[2].toUpperCase());
+                    }
+                    default -> throw new IllegalStateException("Unexpected value: " + commandArray[2].toUpperCase());
                 }
             }
 
-            clientSocket.close();
         } catch (IOException e) {
             System.out.println("IOException Client: " + e.getMessage());
         }
