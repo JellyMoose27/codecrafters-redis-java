@@ -89,7 +89,7 @@ public class RedisServer {
                 String message = bulkArrays.get(1);
                 int byteLength = message.getBytes(StandardCharsets.UTF_8).length;
 
-                yield "$" + byteLength + "\r\n" + message + "\r\n";
+                yield "$" + byteLength + NEW_LINE + message + NEW_LINE;
             }
 
             default -> {
