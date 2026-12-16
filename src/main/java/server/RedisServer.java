@@ -25,7 +25,8 @@ public class RedisServer {
     }
 
     public void start() {
-        try (ServerSocket serverSocket = new ServerSocket();) {
+        try (ServerSocket serverSocket = new ServerSocket(); 
+        ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             
             // Since the tester restarts your program quite often, setting SO_REUSEADDR
             // ensures that we don't run into 'Address already in use' errors
@@ -42,7 +43,6 @@ public class RedisServer {
 
             newVirtualThreadPerTaskExecutor() -> Create a virutal thread for every task submitted
             */ 
-            ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
             while (true) {
                 // Wait for connection from client.
                 Socket clientSocket = serverSocket.accept();
@@ -73,7 +73,7 @@ public class RedisServer {
         if (bulkArrays == null || bulkArrays.isEmpty() || bulkArrays.getFirst() == null) {
             throw new IOException("Invalid command.");
         }
-        
+
         String command = bulkArrays.getFirst();
 
         return switch (command.toUpperCase()) {
