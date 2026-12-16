@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -68,18 +69,16 @@ public class RedisServer {
     public void handleClient(Socket clientSocket) {
         // initialize buffer and bytesToRead to read input from the client
         try (clientSocket; clientSocket) {
-            byte[] buffer = new byte[1024];
-            int bytesToRead;
             InputStream input = clientSocket.getInputStream();
             OutputStream output = clientSocket.getOutputStream();
+            List<String> bulkArrays = new ArrayList<>();
 
             /*
             wrap the read() in a loop to keep reading until client disconnects
             client is disconnected when read returns -1
             */ 
             RespParser parser = new RespParser(input);
-            while ((bytesToRead = input.read(buffer)) != -1) {
-                List<String> bulkArrays = parser.readArray();
+            while ((bulkArrays = parser.readArray()) != null) {
 
                 switch (bulkArrays.getFirst()) {
                     case "PING" -> {
@@ -98,6 +97,5 @@ public class RedisServer {
         } catch (IOException e) {
             System.out.println("IOException Client: " + e.getMessage());
         }
-        
     }
 }
