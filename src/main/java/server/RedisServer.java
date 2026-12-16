@@ -136,6 +136,8 @@ public class RedisServer {
                     throw new IOException("Expected a command array, received null.");
                 }
 
+                System.out.println("Bulk array got was " + bulkArrays);
+
                 output.write(handleCommand(bulkArrays).getBytes(StandardCharsets.UTF_8));
                 output.flush();
             }
