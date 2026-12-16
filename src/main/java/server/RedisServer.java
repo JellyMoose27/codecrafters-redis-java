@@ -67,6 +67,31 @@ public class RedisServer {
         }
     }
 
+    public String handleCommand(List<String> bulkArrays) throws IOException {
+        String command = bulkArrays.getFirst();
+        return switch (command.toUpperCase()) {
+            case "PING" -> {
+                if (bulkArrays.size() != 1) {
+                    throw new IOException("PING expects no arguments.");
+                }
+
+                yield "+PONG\r\n";
+            }
+
+            case "ECHO" -> {
+                if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
+                    throw new IOException("ECHO expects one non-null argument.");
+                }
+
+                yield "$" + bulkArrays.get(1).length() + NEW_LINE + bulkArrays.get(1) + NEW_LINE;
+            }
+
+            default -> {
+                throw new IOException("Unknown command: " + command);
+            }
+        };
+    }
+
     public void handleClient(Socket clientSocket) {
         // initialize buffer and bytesToRead to read input from the client
         try (clientSocket) {
@@ -97,35 +122,7 @@ public class RedisServer {
                     throw new IOException("Invalid command.");
                 }
 
-                String command = bulkArrays.getFirst();
-
-                switch (command.toUpperCase()) {
-                    case "PING" -> {
-                        if (bulkArrays.size() != 1) {
-                            throw new IOException("PING expects no arguments.");
-                        }
-
-                        output.write("+PONG\r\n".getBytes(StandardCharsets.US_ASCII));
-                    }
-
-                    case "ECHO" -> {
-                        if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
-                            throw new IOException("ECHO expects one non-null argument.");
-                        }
-
-                        byte[] payload = bulkArrays.get(1).getBytes(StandardCharsets.UTF_8);
-
-                        String header = "$" + payload.length + NEW_LINE;
-                        output.write(header.getBytes(StandardCharsets.US_ASCII));
-                        output.write(payload);
-                        output.write("\r\n".getBytes(StandardCharsets.US_ASCII));
-                    }
-
-                    default -> {
-                        throw new IOException("Unknown command: " + command);
-                    }
-                }
-
+                output.write(handleCommand(bulkArrays).getBytes(StandardCharsets.UTF_8));
                 output.flush();
             }
 
