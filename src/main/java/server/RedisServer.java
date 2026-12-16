@@ -103,6 +103,8 @@ public class RedisServer {
                 String key = bulkArrays.get(1);
                 String value = bulkArrays.get(2);
 
+                System.out.println("Key: " + key + " Value: " + value);
+
                 valueMap.put(key, value);
                 System.out.println("Added key value pair");
                 yield "+OK\r\n";
