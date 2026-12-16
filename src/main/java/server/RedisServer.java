@@ -74,6 +74,7 @@ public class RedisServer {
             throw new IOException("Invalid command.");
         }
         String command = bulkArrays.getFirst();
+        System.out.println("Command extracted as " + command);
         return switch (command.toUpperCase()) {
             case "PING" -> {
                 if (bulkArrays.size() != 1) {
