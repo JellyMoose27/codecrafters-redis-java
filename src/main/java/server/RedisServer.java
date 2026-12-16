@@ -96,6 +96,10 @@ public class RedisServer {
             }
             
             case "SET" -> {
+                if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
+                    throw new IOException("SET expects one non-null argument.");
+                }
+
                 this.valueMap.put(bulkArrays.get(1), bulkArrays.get(2));
                 System.out.println("Added key value pair");
                 yield "+OK\r\n";
