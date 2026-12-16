@@ -97,6 +97,7 @@ public class RedisServer {
             
             case "SET" -> {
                 this.valueMap.put(bulkArrays.get(1), bulkArrays.get(2));
+                System.out.println("Added key value pair");
                 yield "+OK\r\n";
             }
 
