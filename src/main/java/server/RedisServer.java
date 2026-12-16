@@ -8,6 +8,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -17,11 +18,12 @@ public class RedisServer {
     private final int port;
     private final String hostname;
     private final String NEW_LINE = "\r\n";
-    private Map<String, String> valueMap;
+    private final Map<String, String> valueMap;
 
     public RedisServer(int port, String hostname) {
         this.port = port;
         this.hostname = hostname;
+        this.valueMap = new HashMap<>();
     }
 
     public void start() {
@@ -99,11 +101,8 @@ public class RedisServer {
                 if (bulkArrays.size() != 3) {
                     throw new IOException("SET expects one non-null argument.");
                 }
-
                 String key = bulkArrays.get(1);
                 String value = bulkArrays.get(2);
-
-                System.out.println("Key: " + key + " Value: " + value);
 
                 valueMap.put(key, value);
                 System.out.println("Added key value pair");
