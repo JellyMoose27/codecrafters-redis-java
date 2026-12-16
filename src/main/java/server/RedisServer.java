@@ -100,7 +100,10 @@ public class RedisServer {
                     throw new IOException("SET expects one non-null argument.");
                 }
 
-                valueMap.put(bulkArrays.get(1), bulkArrays.get(2));
+                String key = bulkArrays.get(1);
+                String value = bulkArrays.get(2);
+
+                valueMap.put(key, value);
                 System.out.println("Added key value pair");
                 yield "+OK\r\n";
             }
