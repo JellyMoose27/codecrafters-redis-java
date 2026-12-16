@@ -9,6 +9,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -16,6 +17,7 @@ public class RedisServer {
     private final int port;
     private final String hostname;
     private final String NEW_LINE = "\r\n";
+    private Map<String, String> valueMap;
 
     public RedisServer(int port, String hostname) {
         this.port = port;
@@ -90,6 +92,17 @@ public class RedisServer {
                 int byteLength = message.getBytes(StandardCharsets.UTF_8).length;
 
                 yield "$" + byteLength + NEW_LINE + message + NEW_LINE;
+            }
+            
+            case "SET" -> {
+                this.valueMap.put(bulkArrays.get(1), bulkArrays.get(2));
+                yield "+OK\r\n";
+            }
+
+            case "GET" -> {
+                if (!this.valueMap.containsKey(bulkArrays.get(1))) yield "$-1\r\n";
+                String value = this.valueMap.get(bulkArrays.get(1));
+                yield "$" + value.length() + NEW_LINE + value + NEW_LINE;
             }
 
             default -> {
