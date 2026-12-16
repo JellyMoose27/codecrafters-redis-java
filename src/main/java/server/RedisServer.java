@@ -1,11 +1,13 @@
 package server;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -67,30 +69,64 @@ public class RedisServer {
 
     public void handleClient(Socket clientSocket) {
         // initialize buffer and bytesToRead to read input from the client
-        try (clientSocket; clientSocket) {
+        try (clientSocket) {
             InputStream input = clientSocket.getInputStream();
             OutputStream output = clientSocket.getOutputStream();
-            List<String> bulkArrays;
 
             /*
             wrap the read() in a loop to keep reading until client disconnects
             client is disconnected when read returns -1
             */ 
             RespParser parser = new RespParser(input);
-            while ((bulkArrays = parser.readArray()) != null) {
-
-                switch (bulkArrays.getFirst()) {
-                    case "PING" -> {
-                        output.write("+PONG\r\n".getBytes());
-                        output.flush();
-                    }
-                    case "ECHO" -> {
-                        String outputS = "$" + bulkArrays.get(1).length() + NEW_LINE + bulkArrays.get(1) + NEW_LINE;
-                        output.write(outputS.getBytes());
-                        output.flush();
-                    }
-                    default -> throw new IllegalStateException("Unexpected value: " + bulkArrays.getFirst().toUpperCase());
+            List<String> bulkArrays;
+            while (true) {
+                try {
+                    bulkArrays = parser.readArray();
+                } catch (EOFException e) {
+                    // The input stream ended.
+                    break;
                 }
+
+                // A null array is a valid RESP value, not necessarily EOF.
+                if (bulkArrays == null) {
+                    // Ignore or handle as a protocol error for now.
+                    continue;
+                }
+
+                if (bulkArrays.isEmpty() || bulkArrays.getFirst() == null) {
+                    throw new IOException("Invalid command.");
+                }
+
+                String command = bulkArrays.getFirst();
+
+                switch (command.toUpperCase()) {
+                    case "PING" -> {
+                        if (bulkArrays.size() != 1) {
+                            throw new IOException("PING expects no arguments.");
+                        }
+
+                        output.write("+PONG\r\n".getBytes(StandardCharsets.US_ASCII));
+                    }
+
+                    case "ECHO" -> {
+                        if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
+                            throw new IOException("ECHO expects one non-null argument.");
+                        }
+
+                        byte[] payload = bulkArrays.get(1).getBytes(StandardCharsets.UTF_8);
+
+                        String header = "$" + payload.length + NEW_LINE;
+                        output.write(header.getBytes(StandardCharsets.US_ASCII));
+                        output.write(payload);
+                        output.write("\r\n".getBytes(StandardCharsets.US_ASCII));
+                    }
+
+                    default -> {
+                        throw new IOException("Unknown command: " + command);
+                    }
+                }
+
+                output.flush();
             }
 
         } catch (IOException e) {
