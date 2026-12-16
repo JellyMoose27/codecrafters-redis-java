@@ -96,7 +96,7 @@ public class RedisServer {
             }
             
             case "SET" -> {
-                if (bulkArrays.size() != 2) {
+                if (bulkArrays.size() != 3) {
                     throw new IOException("SET expects one non-null argument.");
                 }
 
