@@ -73,8 +73,9 @@ public class RedisServer {
         if (bulkArrays == null || bulkArrays.isEmpty() || bulkArrays.getFirst() == null) {
             throw new IOException("Invalid command.");
         }
+        
         String command = bulkArrays.getFirst();
-        System.out.println("Command extracted as " + command);
+
         return switch (command.toUpperCase()) {
             case "PING" -> {
                 if (bulkArrays.size() != 1) {
@@ -151,8 +152,6 @@ public class RedisServer {
                 if (bulkArrays == null) {
                     throw new IOException("Expected a command array, received null.");
                 }
-
-                System.out.println("Bulk array got was " + bulkArrays);
 
                 output.write(handleCommand(bulkArrays).getBytes(StandardCharsets.UTF_8));
                 output.flush();
