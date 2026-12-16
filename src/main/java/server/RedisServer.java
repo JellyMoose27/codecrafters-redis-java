@@ -1,10 +1,12 @@
 package server;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -68,29 +70,28 @@ public class RedisServer {
         try (clientSocket; clientSocket) {
             byte[] buffer = new byte[1024];
             int bytesToRead;
+            InputStream input = clientSocket.getInputStream();
+            OutputStream output = clientSocket.getOutputStream();
 
             /*
             wrap the read() in a loop to keep reading until client disconnects
             client is disconnected when read returns -1
             */ 
-            while ((bytesToRead = clientSocket.getInputStream().read(buffer)) != -1) {
-                String command = new String(buffer, 0, bytesToRead);
-                System.out.println("The buffer was " + Arrays.toString(buffer));
+            RespParser parser = new RespParser(input);
+            while ((bytesToRead = input.read(buffer)) != -1) {
+                List<String> bulkArrays = parser.readArray();
 
-                // split the message into an array of readable commands for easier parsing
-                String[] commandArray = command.split(NEW_LINE);
-
-                switch (commandArray[2].toUpperCase()) {
+                switch (bulkArrays.getFirst()) {
                     case "PING" -> {
-                        clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-                        clientSocket.getOutputStream().flush();
+                        output.write("+PONG\r\n".getBytes());
+                        output.flush();
                     }
                     case "ECHO" -> {
-                        String output = "$" + commandArray[4].length() + NEW_LINE + commandArray[4] + NEW_LINE;
-                        clientSocket.getOutputStream().write(output.getBytes());
-                        clientSocket.getOutputStream().flush();
+                        String outputS = "$" + bulkArrays.get(1).length() + NEW_LINE + bulkArrays.get(1) + NEW_LINE;
+                        output.write(outputS.getBytes());
+                        output.flush();
                     }
-                    default -> throw new IllegalStateException("Unexpected value: " + commandArray[2].toUpperCase());
+                    default -> throw new IllegalStateException("Unexpected value: " + bulkArrays.getFirst().toUpperCase());
                 }
             }
 
