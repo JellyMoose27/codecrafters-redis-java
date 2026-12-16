@@ -68,6 +68,9 @@ public class RedisServer {
     }
 
     public String handleCommand(List<String> bulkArrays) throws IOException {
+        if (bulkArrays == null || bulkArrays.isEmpty() || bulkArrays.getFirst() == null) {
+            throw new IOException("Invalid command.");
+        }
         String command = bulkArrays.getFirst();
         return switch (command.toUpperCase()) {
             case "PING" -> {
@@ -83,7 +86,10 @@ public class RedisServer {
                     throw new IOException("ECHO expects one non-null argument.");
                 }
 
-                yield "$" + bulkArrays.get(1).length() + NEW_LINE + bulkArrays.get(1) + NEW_LINE;
+                String message = bulkArrays.get(1);
+                int byteLength = message.getBytes(StandardCharsets.UTF_8).length;
+
+                yield "$" + byteLength + "\r\n" + message + "\r\n";
             }
 
             default -> {
@@ -114,12 +120,7 @@ public class RedisServer {
 
                 // A null array is a valid RESP value, not necessarily EOF.
                 if (bulkArrays == null) {
-                    // Ignore or handle as a protocol error for now.
-                    continue;
-                }
-
-                if (bulkArrays.isEmpty() || bulkArrays.getFirst() == null) {
-                    throw new IOException("Invalid command.");
+                    throw new IOException("Expected a command array, received null.");
                 }
 
                 output.write(handleCommand(bulkArrays).getBytes(StandardCharsets.UTF_8));
