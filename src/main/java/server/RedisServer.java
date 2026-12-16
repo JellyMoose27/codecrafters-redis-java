@@ -99,19 +99,14 @@ public class RedisServer {
             
             case "SET" -> {
                 if (bulkArrays.size() != 3) {
-                    throw new IOException("SET expects one non-null argument.");
+                    throw new IOException("SET expects 3 arguments.");
                 }
-                String key = bulkArrays.get(1);
-                String value = bulkArrays.get(2);
-
-                valueMap.put(key, value);
-                System.out.println("Added key value pair");
+                valueMap.put(bulkArrays.get(1), bulkArrays.get(2));
                 yield "+OK\r\n";
             }
 
             case "GET" -> {
-                if (!valueMap.containsKey(bulkArrays.get(1))) yield "$-1\r\n";
-                String value = this.valueMap.get(bulkArrays.get(1));
+                String value = this.valueMap.getOrDefault(bulkArrays.get(1), "$-1\r\n");
                 yield "$" + value.length() + NEW_LINE + value + NEW_LINE;
             }
 
