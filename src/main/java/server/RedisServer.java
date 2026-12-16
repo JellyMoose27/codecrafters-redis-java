@@ -8,9 +8,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,12 +16,12 @@ public class RedisServer {
     private final int port;
     private final String hostname;
     private final String NEW_LINE = "\r\n";
-    private final Map<String, String> valueMap;
+    private final RedisStore storage;
 
     public RedisServer(int port, String hostname) {
         this.port = port;
         this.hostname = hostname;
-        this.valueMap = new HashMap<>();
+        this.storage = new RedisStore();
     }
 
     public void start() {
@@ -98,16 +96,29 @@ public class RedisServer {
             }
             
             case "SET" -> {
-                if (bulkArrays.size() != 3) {
-                    throw new IOException("SET expects 3 arguments.");
+                if (bulkArrays.size() != 3 ||
+                        bulkArrays.get(1) == null ||
+                        bulkArrays.get(2) == null) {
+                    throw new IOException("SET expects a non-null key and value.");
                 }
-                valueMap.put(bulkArrays.get(1), bulkArrays.get(2));
+                storage.set(bulkArrays.get(1), bulkArrays.get(2));
                 yield "+OK\r\n";
             }
 
             case "GET" -> {
-                String value = this.valueMap.getOrDefault(bulkArrays.get(1), "$-1\r\n");
-                yield "$" + value.length() + NEW_LINE + value + NEW_LINE;
+                if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
+                    throw new IOException("GET expects one non-null key.");
+                }
+
+                String value = storage.get(bulkArrays.get(1));
+
+                if (value == null) {
+                    yield "$-1\r\n";
+                }
+
+                int byteLength = value.getBytes(StandardCharsets.UTF_8).length;
+
+                yield "$" + byteLength + NEW_LINE + value + NEW_LINE;
             }
 
             default -> {
