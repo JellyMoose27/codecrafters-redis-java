@@ -210,6 +210,7 @@ public class RedisServer {
 
             case "LLEN" -> {
                 ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
+                if (listToAdd == null) yield ":0\r\n";
                 yield ":" + listToAdd.size() + NEW_LINE;
             }
 
