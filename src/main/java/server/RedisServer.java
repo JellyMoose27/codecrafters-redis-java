@@ -8,6 +8,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -148,17 +149,37 @@ public class RedisServer {
             }
 
             case "RPUSH" -> {
-                if (bulkArrays.size() < 3 ||
-                        bulkArrays.get(1) == null ||
-                        bulkArrays.get(2) == null) {
-                    throw new IOException("RPUSH expects a non-null key and value.");
+                if (bulkArrays.size() < 3) {
+                    throw new IOException("RPUSH expects at least 3 arguments. RPUSH <list_name> <element_name>");
                 }
-                
+
                 for (int i = 2; i < bulkArrays.size(); i++) {
                     storage.rpush(bulkArrays.get(1), bulkArrays.get(i));
                 }
                 
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
+            }
+
+            case "LRANGE" -> {
+                if (bulkArrays.size() < 4) {
+                    throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");
+                }
+
+                int startIndex = Integer.parseInt(bulkArrays.get(2));
+                int endIndex = Integer.parseInt(bulkArrays.get(3));
+                int arraySize = 0;
+                ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
+                String arrayMessage = "";
+
+                if (listToAdd == null || (startIndex >= listToAdd.size()) || (startIndex >= endIndex))
+                    yield "*0\r\n";
+
+                for (int i = startIndex; i < endIndex; i++) {
+                    arrayMessage += "$" + listToAdd.get(i).length() + NEW_LINE + listToAdd.get(i) + NEW_LINE;
+                    arraySize++;
+                }
+
+                yield "*" + arraySize + NEW_LINE + arrayMessage;
             }
 
             default -> {
