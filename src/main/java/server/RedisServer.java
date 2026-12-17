@@ -147,6 +147,17 @@ public class RedisServer {
                 yield "$" + byteLength + NEW_LINE + value + NEW_LINE;
             }
 
+            case "RPUSH" -> {
+                if (bulkArrays.size() != 3 ||
+                        bulkArrays.get(1) == null ||
+                        bulkArrays.get(2) == null) {
+                    throw new IOException("RPUSH expects a non-null key and value.");
+                }
+
+                storage.rpush(bulkArrays.get(1), bulkArrays.get(2));
+                yield ":" + storage.getList(bulkArrays.get(1)) + NEW_LINE;
+            }
+
             default -> {
                 throw new IOException("Unknown command: " + command);
             }

@@ -1,10 +1,12 @@
 package server;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RedisStore {
     private final Map<String, StoredValue> values = new ConcurrentHashMap<>();
+    private final Map<String, ArrayList<String>> lists = new ConcurrentHashMap<>();
 
     public void set(String key, String value) {
         values.put(key, new StoredValue(value, 0));
@@ -29,5 +31,24 @@ public class RedisStore {
             return null;
         } 
         else return valueToGet.value();
+    }
+
+    public void rpush(String key, String value) {
+        ArrayList<String> listToAdd = lists.get(key);
+        if (listToAdd == null) {
+            // List does not exist, create a new one
+            listToAdd = new ArrayList<>();
+            listToAdd.add(value);
+            lists.put(key, listToAdd);
+        }
+        // Otherwise append element into the existing list
+        else listToAdd.add(value);
+    }
+
+    public ArrayList<String> getList(String key) {
+        ArrayList<String> listToGet = lists.get(key);
+        if (listToGet == null) return null;
+
+        return listToGet;
     }
 }
