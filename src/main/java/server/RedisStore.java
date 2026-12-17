@@ -33,28 +33,17 @@ public class RedisStore {
         else return valueToGet.value();
     }
 
-    public void rpush(String key, String value) {
+    public void push(String key, String value, String command) {
         ArrayList<String> listToAdd = lists.get(key);
         if (listToAdd == null) {
             // List does not exist, create a new one
             listToAdd = new ArrayList<>();
-            listToAdd.add(value);
+            if (command.contains("RPUSH")) listToAdd.add(value);
+            else if (command.contains("LPUSH")) listToAdd.addFirst(value);
             lists.put(key, listToAdd);
         }
         // Otherwise append element into the existing list
         else listToAdd.add(value);
-    }
-
-    public void lpush(String key, String value) {
-        ArrayList<String> listToAdd = lists.get(key);
-        if (listToAdd == null) {
-            // List does not exist, create a new one
-            listToAdd = new ArrayList<>();
-            listToAdd.addFirst(value);
-            lists.put(key, listToAdd);
-        }
-        // Otherwise prepend element into the existing list
-        else listToAdd.addFirst(value);
     }
 
     public ArrayList<String> getList(String key) {

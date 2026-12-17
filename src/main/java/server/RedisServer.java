@@ -154,7 +154,7 @@ public class RedisServer {
                 }
 
                 for (int i = 2; i < bulkArrays.size(); i++) {
-                    storage.rpush(bulkArrays.get(1), bulkArrays.get(i));
+                    storage.push(bulkArrays.get(1), bulkArrays.get(i), "RPUSH");
                 }
                 
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
@@ -166,7 +166,7 @@ public class RedisServer {
                 }
 
                 for (int i = 2; i < bulkArrays.size(); i++) {
-                    storage.lpush(bulkArrays.get(1), bulkArrays.get(i));
+                    storage.push(bulkArrays.get(1), bulkArrays.get(i), "LPUSH");
                 }
                 
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
