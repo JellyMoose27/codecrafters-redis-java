@@ -165,8 +165,15 @@ public class RedisServer {
                     throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");
                 }
 
-                int startIndex = Integer.parseInt(bulkArrays.get(2));
-                int endIndex = Integer.parseInt(bulkArrays.get(3));
+                int startIndex, endIndex;
+                
+                try {
+                    startIndex = Integer.parseInt(bulkArrays.get(2));
+                    endIndex = Integer.parseInt(bulkArrays.get(3));
+                } catch (NumberFormatException e) {
+                    throw new IOException("Value is not an integer and/or out of range.", e);
+                }
+                 
                 int arraySize = 0;
                 ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
                 String arrayMessage = "";
