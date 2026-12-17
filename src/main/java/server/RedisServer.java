@@ -148,13 +148,16 @@ public class RedisServer {
             }
 
             case "RPUSH" -> {
-                if (bulkArrays.size() != 3 ||
+                if (bulkArrays.size() < 3 ||
                         bulkArrays.get(1) == null ||
                         bulkArrays.get(2) == null) {
                     throw new IOException("RPUSH expects a non-null key and value.");
                 }
-
-                storage.rpush(bulkArrays.get(1), bulkArrays.get(2));
+                
+                for (int i = 2; i < bulkArrays.size(); i++) {
+                    storage.rpush(bulkArrays.get(1), bulkArrays.get(i));
+                }
+                
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
             }
 
