@@ -97,12 +97,25 @@ public class RedisServer {
             }
             
             case "SET" -> {
-                if (bulkArrays.size() != 3 ||
+                if (bulkArrays.size() < 3 ||
                         bulkArrays.get(1) == null ||
                         bulkArrays.get(2) == null) {
                     throw new IOException("SET expects a non-null key and value.");
                 }
-                storage.set(bulkArrays.get(1), bulkArrays.get(2));
+
+                if (bulkArrays.size() > 5) throw new IOException("Incorrect SET command format.");
+
+                if (bulkArrays.get(3).contains("EX")) {
+                    long expiresAt = Math.multiplyExact(Long.parseLong(bulkArrays.get(4)), 1000L);
+                    storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
+                } 
+                else if (bulkArrays.get(3).contains("PX")) {
+                    storage.set(bulkArrays.get(1), bulkArrays.get(2), Long.parseLong(bulkArrays.get(4)));
+                } 
+                else {
+                    storage.set(bulkArrays.get(1), bulkArrays.get(2));
+                }
+
                 yield "+OK\r\n";
             }
 
