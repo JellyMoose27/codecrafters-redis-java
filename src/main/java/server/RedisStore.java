@@ -1,5 +1,6 @@
 package server;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,17 +34,25 @@ public class RedisStore {
         else return valueToGet.value();
     }
 
-    public void push(String key, String value, String command) {
+    public void push(String key, String value, String command) throws IOException {
         ArrayList<String> listToAdd = lists.get(key);
         if (listToAdd == null) {
             // List does not exist, create a new one
             listToAdd = new ArrayList<>();
-            if (command.contains("RPUSH")) listToAdd.add(value);
-            else if (command.contains("LPUSH")) listToAdd.addFirst(value);
             lists.put(key, listToAdd);
         }
-        // Otherwise append element into the existing list
-        else listToAdd.add(value);
+        // Otherwise add element into the existing list
+        switch (command) {
+            case "RPUSH" -> {
+                listToAdd.add(value);
+            }
+            case "LPUSH" -> {
+                listToAdd.addFirst(value);
+            }
+            default -> {
+                throw new IOException("Invalid command, expected RPUSH or LPUSH.");
+            }
+        }
     }
 
     public ArrayList<String> getList(String key) {
