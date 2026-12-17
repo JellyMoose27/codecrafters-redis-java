@@ -174,6 +174,10 @@ public class RedisServer {
                 if (listToAdd == null || (startIndex >= listToAdd.size()) || (startIndex >= endIndex))
                     yield "*0\r\n";
 
+                if (endIndex >= listToAdd.size()) {
+                    endIndex = listToAdd.indexOf(listToAdd.getLast());
+                }
+
                 for (int i = startIndex; i <= endIndex; i++) {
                     arrayMessage += "$" + listToAdd.get(i).length() + NEW_LINE + listToAdd.get(i) + NEW_LINE;
                     arraySize++;
