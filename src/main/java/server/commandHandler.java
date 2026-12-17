@@ -113,7 +113,8 @@ public class commandHandler {
                 String message = "";
 
                 while (arrayCount < amount) {
-                    message += "$" + storage.pop(bulkArrays.get(1)).length() + NEW_LINE + storage.pop(bulkArrays.get(1)) + NEW_LINE;
+                    String poppedElement = storage.pop(bulkArrays.get(1));
+                    message += "$" + poppedElement.length() + NEW_LINE + poppedElement + NEW_LINE;
                     System.out.println(message);
                     arrayCount++;
                 }
