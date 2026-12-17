@@ -148,25 +148,13 @@ public class RedisServer {
                 yield "$" + byteLength + NEW_LINE + value + NEW_LINE;
             }
 
-            case "RPUSH" -> {
+            case "RPUSH", "LPUSH" -> {
                 if (bulkArrays.size() < 3) {
-                    throw new IOException("RPUSH expects at least 3 arguments. RPUSH <list_name> <element_name>");
+                    throw new IOException("RPUSH/LPUSH expects at least 3 arguments. RPUSH/LPUSH <list_name> <element_name>");
                 }
 
                 for (int i = 2; i < bulkArrays.size(); i++) {
-                    storage.push(bulkArrays.get(1), bulkArrays.get(i), "RPUSH");
-                }
-                
-                yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
-            }
-
-            case "LPUSH" -> {
-                if (bulkArrays.size() < 3) {
-                    throw new IOException("LPUSH expects at least 3 arguments. LPUSH <list_name> <element_name>");
-                }
-
-                for (int i = 2; i < bulkArrays.size(); i++) {
-                    storage.push(bulkArrays.get(1), bulkArrays.get(i), "LPUSH");
+                    storage.push(bulkArrays.get(1), bulkArrays.get(i), command.toUpperCase());
                 }
                 
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
