@@ -8,7 +8,6 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -16,7 +15,6 @@ import java.util.concurrent.Executors;
 public class RedisServer {
     private final int port;
     private final String hostname;
-    private final String NEW_LINE = "\r\n";
     private final RedisStore storage;
 
     public RedisServer(int port, String hostname) {
@@ -79,148 +77,35 @@ public class RedisServer {
 
         return switch (command.toUpperCase()) {
             case "PING" -> {
-                if (bulkArrays.size() != 1) {
-                    throw new IOException("PING expects no arguments.");
-                }
-
-                yield "+PONG\r\n";
+                yield commandHandler.handlePing(bulkArrays);
             }
 
             case "ECHO" -> {
-                if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
-                    throw new IOException("ECHO expects one non-null argument.");
-                }
-
-                String message = bulkArrays.get(1);
-                int byteLength = message.getBytes(StandardCharsets.UTF_8).length;
-
-                yield "$" + byteLength + NEW_LINE + message + NEW_LINE;
+                yield commandHandler.handleEcho(bulkArrays);
             }
             
             case "SET" -> {
-                if (bulkArrays.size() < 3 ||
-                        bulkArrays.get(1) == null ||
-                        bulkArrays.get(2) == null) {
-                    throw new IOException("SET expects a non-null key and value.");
-                }
-
-                switch (bulkArrays.size()) {
-                    case 3 -> storage.set(bulkArrays.get(1), bulkArrays.get(2));
-                    case 5 -> {
-                        try {
-                            long expiresAt = Long.parseLong(bulkArrays.get(4));
-
-                            if (expiresAt <= 0) throw new IOException("Expiry must be a positive and larger than 0.");
-
-                            if (bulkArrays.get(3).equalsIgnoreCase("EX")) {
-                                expiresAt = Math.multiplyExact(expiresAt, 1000L);
-                                storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
-                            } 
-                            else if (bulkArrays.get(3).equalsIgnoreCase("PX")) {
-                                storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
-                            }
-                            else {
-                                throw new IOException("Expected EX or PX.");
-                            }
-                        } catch (NumberFormatException | ArithmeticException e) {
-                            throw new IOException("Invalid expiry duration.", e);
-                        }
-                    }
-                    default -> throw new IOException("Incorrect SET command format.");
-                }
-
-                yield "+OK\r\n";
+                yield commandHandler.handleSet(bulkArrays, storage);
             }
 
             case "GET" -> {
-                if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
-                    throw new IOException("GET expects one non-null key.");
-                }
-
-                String value = storage.get(bulkArrays.get(1));
-
-                if (value == null) {
-                    yield "$-1\r\n";
-                }
-
-                int byteLength = value.getBytes(StandardCharsets.UTF_8).length;
-
-                yield "$" + byteLength + NEW_LINE + value + NEW_LINE;
+                yield commandHandler.handleGet(bulkArrays, storage);
             }
 
             case "RPUSH", "LPUSH" -> {
-                if (bulkArrays.size() < 3) {
-                    throw new IOException("RPUSH/LPUSH expects at least 3 arguments. RPUSH/LPUSH <list_name> <element_name>");
-                }
-
-                for (int i = 2; i < bulkArrays.size(); i++) {
-                    storage.push(bulkArrays.get(1), bulkArrays.get(i), command.toUpperCase());
-                }
-                
-                yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
+                yield commandHandler.handlePush(bulkArrays, storage, command);
             }
 
             case "LPOP" -> {
-                if (bulkArrays.size() < 2) {
-                    throw new IOException("LPOP expects at least 2 arguments. LPOP <list_name>");
-                }
-                String pop = storage.pop(bulkArrays.get(1));
-                if (pop == null) yield "$-1\r\n";
-                yield "$" + pop.length() + NEW_LINE + pop + NEW_LINE;
+                yield commandHandler.handlePop(bulkArrays, storage, command);
             }
 
             case "LRANGE" -> {
-                if (bulkArrays.size() < 4) {
-                    throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");
-                }
-
-                int startIndex, endIndex;
-                int arraySize = 0;
-                ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
-                String arrayMessage = "";
-                
-                try {
-                    startIndex = Integer.parseInt(bulkArrays.get(2));
-                    endIndex = Integer.parseInt(bulkArrays.get(3));
-
-                    // nested ifs, may need to be refactored
-                    if (startIndex < 0) {
-                        startIndex = startIndex + listToAdd.size();
-                        if (startIndex < 0) {
-                            startIndex = 0;
-                        }
-                    }
-
-                    if (endIndex < 0) {
-                        endIndex = endIndex + listToAdd.size();
-                        if (endIndex < 0) {
-                            endIndex = 0;
-                        }
-                    }
-
-                } catch (NumberFormatException e) {
-                    throw new IOException("Value is not an integer and/or out of range.", e);
-                }
-                 
-                if (listToAdd == null || (startIndex >= listToAdd.size()) || (startIndex >= endIndex))
-                    yield "*0\r\n";
-
-                if (endIndex >= listToAdd.size()) {
-                    endIndex = listToAdd.indexOf(listToAdd.getLast());
-                }
-
-                for (int i = startIndex; i <= endIndex; i++) {
-                    arrayMessage += "$" + listToAdd.get(i).length() + NEW_LINE + listToAdd.get(i) + NEW_LINE;
-                    arraySize++;
-                }
-
-                yield "*" + arraySize + NEW_LINE + arrayMessage;
+                yield commandHandler.handleRange(bulkArrays, storage, command);
             }
 
             case "LLEN" -> {
-                ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
-                if (listToAdd == null) yield ":0\r\n";
-                yield ":" + listToAdd.size() + NEW_LINE;
+                yield commandHandler.handleLen(bulkArrays, storage);
             }
 
             default -> {
