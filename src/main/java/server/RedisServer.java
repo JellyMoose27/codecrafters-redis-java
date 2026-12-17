@@ -166,18 +166,32 @@ public class RedisServer {
                 }
 
                 int startIndex, endIndex;
+                int arraySize = 0;
+                ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
+                String arrayMessage = "";
                 
                 try {
                     startIndex = Integer.parseInt(bulkArrays.get(2));
                     endIndex = Integer.parseInt(bulkArrays.get(3));
+
+                    // nested ifs, may need to be refactored
+                    if (startIndex < 0) {
+                        startIndex = startIndex + listToAdd.size();
+                        if (startIndex < 0) {
+                            startIndex = 0;
+                        }
+                    }
+                    if (endIndex < 0) {
+                        endIndex = endIndex + listToAdd.size();
+                        if (endIndex < 0) {
+                            endIndex = 0;
+                        }
+                    }
+
                 } catch (NumberFormatException e) {
                     throw new IOException("Value is not an integer and/or out of range.", e);
                 }
                  
-                int arraySize = 0;
-                ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
-                String arrayMessage = "";
-
                 if (listToAdd == null || (startIndex >= listToAdd.size()) || (startIndex >= endIndex))
                     yield "*0\r\n";
 
