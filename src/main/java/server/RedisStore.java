@@ -11,7 +11,8 @@ public class RedisStore {
     }
 
     public void set(String key, String value, long expiry) {
-        values.put(key, new StoredValue(value, expiry));
+        long expiresAt = System.currentTimeMillis() + expiry;
+        values.put(key, new StoredValue(value, expiresAt));
     }
  
     public String get(String key) {

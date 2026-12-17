@@ -111,15 +111,18 @@ public class RedisServer {
 
                         if (expiresAt <= 0) throw new IOException("Expiry must be a positive and larger than 0.");
 
-                        if (bulkArrays.get(3).toUpperCase().equalsIgnoreCase("EX")) {
+                        if (bulkArrays.get(3).equalsIgnoreCase("EX")) {
                             expiresAt = Math.multiplyExact(expiresAt, 1000L);
                             storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
                         } 
-                        else if (bulkArrays.get(3).toUpperCase().equalsIgnoreCase("PX")) {
-                            storage.set(bulkArrays.get(1), bulkArrays.get(2), Long.parseLong(bulkArrays.get(4)));
+                        else if (bulkArrays.get(3).equalsIgnoreCase("PX")) {
+                            storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
+                        }
+                        else {
+                            throw new IOException("Expected EX or PX.");
                         }
                     } catch (NumberFormatException | ArithmeticException e) {
-                        System.out.println(e.getMessage());
+                        throw new IOException("Invalid expiry duration.", e);
                     }
                 }
                 default -> throw new IOException("Incorrect SET command format.");
