@@ -17,6 +17,7 @@ public class RespParser {
 
     // TODO: Write a comprehensible explanation for this method and its body
     private String readLine() throws IOException {
+        // Initialize buffer
         ByteArrayOutputStream byteArray = new ByteArrayOutputStream();
         int inputBytes;
         boolean newlineFlag = false;

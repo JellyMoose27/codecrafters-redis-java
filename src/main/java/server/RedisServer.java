@@ -154,7 +154,6 @@ public class RedisServer {
     }
 
     public void handleClient(Socket clientSocket) {
-        // initialize buffer and bytesToRead to read input from the client
         try (clientSocket) {
             InputStream input = clientSocket.getInputStream();
             OutputStream output = clientSocket.getOutputStream();
