@@ -106,6 +106,8 @@ public class commandHandler {
                 
                 try {
                     amount = Integer.parseInt(bulkArrays.get(2));
+                    if (amount > storage.getList(bulkArrays.get(1)).size()) 
+                        amount = storage.getList(bulkArrays.get(1)).size();
                 } catch (NumberFormatException e) {
                     throw new IOException("Value is not an integer and/or out of range.", e);
                 }
