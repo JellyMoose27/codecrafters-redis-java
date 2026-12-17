@@ -50,11 +50,11 @@ public class RedisStore {
         if (listToAdd == null) {
             // List does not exist, create a new one
             listToAdd = new ArrayList<>();
-            listToAdd.addLast(value);
+            listToAdd.addFirst(value);
             lists.put(key, listToAdd);
         }
         // Otherwise prepend element into the existing list
-        else listToAdd.addLast(value);
+        else listToAdd.addFirst(value);
     }
 
     public ArrayList<String> getList(String key) {
