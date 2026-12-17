@@ -155,7 +155,7 @@ public class RedisServer {
                 }
 
                 storage.rpush(bulkArrays.get(1), bulkArrays.get(2));
-                yield ":" + storage.getList(bulkArrays.get(1)) + NEW_LINE;
+                yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
             }
 
             default -> {
