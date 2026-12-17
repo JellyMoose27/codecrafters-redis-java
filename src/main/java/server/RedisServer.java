@@ -208,6 +208,11 @@ public class RedisServer {
                 yield "*" + arraySize + NEW_LINE + arrayMessage;
             }
 
+            case "LLEN" -> {
+                ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
+                yield ":" + listToAdd.size() + NEW_LINE;
+            }
+
             default -> {
                 throw new IOException("Unknown command: " + command);
             }
