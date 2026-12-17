@@ -103,30 +103,30 @@ public class RedisServer {
                     throw new IOException("SET expects a non-null key and value.");
                 }
 
-            switch (bulkArrays.size()) {
-                case 3 -> storage.set(bulkArrays.get(1), bulkArrays.get(2));
-                case 5 -> {
-                    try {
-                        long expiresAt = Long.parseLong(bulkArrays.get(4));
+                switch (bulkArrays.size()) {
+                    case 3 -> storage.set(bulkArrays.get(1), bulkArrays.get(2));
+                    case 5 -> {
+                        try {
+                            long expiresAt = Long.parseLong(bulkArrays.get(4));
 
-                        if (expiresAt <= 0) throw new IOException("Expiry must be a positive and larger than 0.");
+                            if (expiresAt <= 0) throw new IOException("Expiry must be a positive and larger than 0.");
 
-                        if (bulkArrays.get(3).equalsIgnoreCase("EX")) {
-                            expiresAt = Math.multiplyExact(expiresAt, 1000L);
-                            storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
-                        } 
-                        else if (bulkArrays.get(3).equalsIgnoreCase("PX")) {
-                            storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
+                            if (bulkArrays.get(3).equalsIgnoreCase("EX")) {
+                                expiresAt = Math.multiplyExact(expiresAt, 1000L);
+                                storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
+                            } 
+                            else if (bulkArrays.get(3).equalsIgnoreCase("PX")) {
+                                storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
+                            }
+                            else {
+                                throw new IOException("Expected EX or PX.");
+                            }
+                        } catch (NumberFormatException | ArithmeticException e) {
+                            throw new IOException("Invalid expiry duration.", e);
                         }
-                        else {
-                            throw new IOException("Expected EX or PX.");
-                        }
-                    } catch (NumberFormatException | ArithmeticException e) {
-                        throw new IOException("Invalid expiry duration.", e);
                     }
+                    default -> throw new IOException("Incorrect SET command format.");
                 }
-                default -> throw new IOException("Incorrect SET command format.");
-            }
 
                 yield "+OK\r\n";
             }

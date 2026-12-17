@@ -11,7 +11,8 @@ public class RedisStore {
     }
 
     public void set(String key, String value, long expiry) {
-        long expiresAt = System.currentTimeMillis() + expiry;
+        // Convert duration into a timestamp
+        long expiresAt = Math.addExact(System.currentTimeMillis(), expiry);
         values.put(key, new StoredValue(value, expiresAt));
     }
  
@@ -22,7 +23,8 @@ public class RedisStore {
         long expiry = valueToGet.expiresAt();
 
         // Has the key expired yet?
-        if (System.currentTimeMillis() >= expiry && expiry != 0) {
+        // currentTimeMillis() is a timestamp, so expiry must also be a timestamp
+        if (expiry != 0 && System.currentTimeMillis() >= expiry) {
             values.remove(key, valueToGet);
             return null;
         } 
