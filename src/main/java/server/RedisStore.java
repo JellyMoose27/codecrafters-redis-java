@@ -24,7 +24,7 @@ public class RedisStore {
 
         // Has the key expired yet?
         // currentTimeMillis() is a timestamp, so expiry must also be a timestamp
-        if (expiry != 0 && System.currentTimeMillis() >= expiry) {
+        if (expiry != 0 && valueToGet.isExpired(System.currentTimeMillis())) {
             values.remove(key, valueToGet);
             return null;
         } 
