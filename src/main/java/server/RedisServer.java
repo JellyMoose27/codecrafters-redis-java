@@ -160,6 +160,18 @@ public class RedisServer {
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
             }
 
+            case "LPUSH" -> {
+                if (bulkArrays.size() < 3) {
+                    throw new IOException("LPUSH expects at least 3 arguments. LPUSH <list_name> <element_name>");
+                }
+
+                for (int i = 2; i < bulkArrays.size(); i++) {
+                    storage.lpush(bulkArrays.get(1), bulkArrays.get(i));
+                }
+                
+                yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
+            }
+
             case "LRANGE" -> {
                 if (bulkArrays.size() < 4) {
                     throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");
@@ -181,6 +193,7 @@ public class RedisServer {
                             startIndex = 0;
                         }
                     }
+
                     if (endIndex < 0) {
                         endIndex = endIndex + listToAdd.size();
                         if (endIndex < 0) {
