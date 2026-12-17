@@ -160,6 +160,15 @@ public class RedisServer {
                 yield ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
             }
 
+            case "LPOP" -> {
+                if (bulkArrays.size() < 2) {
+                    throw new IOException("LPOP expects at least 2 arguments. LPOP <list_name>");
+                }
+                String pop = storage.pop(bulkArrays.get(1));
+                if (pop == null) yield "$-1\r\n";
+                yield "$" + pop.length() + NEW_LINE + pop + NEW_LINE;
+            }
+
             case "LRANGE" -> {
                 if (bulkArrays.size() < 4) {
                     throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");

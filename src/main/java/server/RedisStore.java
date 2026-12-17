@@ -55,6 +55,13 @@ public class RedisStore {
         }
     }
 
+    public String pop(String key) {
+        ArrayList<String> listToPop = lists.get(key);
+        if (listToPop == null || listToPop.isEmpty()) return null;
+
+        return listToPop.removeFirst();
+    }
+
     public ArrayList<String> getList(String key) {
         ArrayList<String> listToGet = lists.get(key);
         if (listToGet == null) return null;
