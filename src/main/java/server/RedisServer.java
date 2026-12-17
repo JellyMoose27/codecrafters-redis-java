@@ -97,11 +97,11 @@ public class RedisServer {
             }
 
             case "LPOP" -> {
-                yield commandHandler.handlePop(bulkArrays, storage, command);
+                yield commandHandler.handlePop(bulkArrays, storage);
             }
 
             case "LRANGE" -> {
-                yield commandHandler.handleRange(bulkArrays, storage, command);
+                yield commandHandler.handleRange(bulkArrays, storage);
             }
 
             case "LLEN" -> {

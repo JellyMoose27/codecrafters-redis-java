@@ -90,16 +90,42 @@ public class commandHandler {
         return ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
     }
 
-    static public String handlePop(List<String> bulkArrays, RedisStore storage, String command) throws IOException {
+    static public String handlePop(List<String> bulkArrays, RedisStore storage) throws IOException {
         if (bulkArrays.size() < 2) {
             throw new IOException("LPOP expects at least 2 arguments. LPOP <list_name>");
         }
-        String pop = storage.pop(bulkArrays.get(1));
-        if (pop == null) return "$-1\r\n";
-        return "$" + pop.length() + NEW_LINE + pop + NEW_LINE;
+
+        return switch (bulkArrays.size()) {
+            case 2 -> {
+                String pop = storage.pop(bulkArrays.get(1));
+                if (pop == null) yield "$-1\r\n";
+                yield "$" + pop.length() + NEW_LINE + pop + NEW_LINE;
+            }
+            case 3 -> {
+                int amount, arrayCount = 0;
+                
+                try {
+                    amount = Integer.parseInt(bulkArrays.get(2));
+                } catch (NumberFormatException e) {
+                    throw new IOException("Value is not an integer and/or out of range.", e);
+                }
+                 
+                String message = "";
+
+                for (int i = 0; i < amount; i++) {
+                    message += "$" + storage.pop(bulkArrays.get(1)).length() + NEW_LINE + storage.pop(bulkArrays.get(1)) + NEW_LINE;
+                    arrayCount++;
+                }
+
+                yield "*" + arrayCount + NEW_LINE + message;
+            }
+
+            default -> throw new IOException("Incorrect POP command format.");
+        };
+        
     }
 
-    static public String handleRange(List<String> bulkArrays, RedisStore storage, String command) throws IOException {
+    static public String handleRange(List<String> bulkArrays, RedisStore storage) throws IOException {
         if (bulkArrays.size() < 4) {
             throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");
         }
@@ -152,4 +178,5 @@ public class commandHandler {
         if (listToAdd == null) return ":0\r\n";
         return ":" + listToAdd.size() + NEW_LINE;
     }
+
  }
