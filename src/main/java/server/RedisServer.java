@@ -103,18 +103,27 @@ public class RedisServer {
                     throw new IOException("SET expects a non-null key and value.");
                 }
 
-                if (bulkArrays.size() > 5) throw new IOException("Incorrect SET command format.");
+            switch (bulkArrays.size()) {
+                case 3 -> storage.set(bulkArrays.get(1), bulkArrays.get(2));
+                case 5 -> {
+                    try {
+                        long expiresAt = Long.parseLong(bulkArrays.get(4));
 
-                if (bulkArrays.get(3).contains("EX")) {
-                    long expiresAt = Math.multiplyExact(Long.parseLong(bulkArrays.get(4)), 1000L);
-                    storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
-                } 
-                else if (bulkArrays.get(3).contains("PX")) {
-                    storage.set(bulkArrays.get(1), bulkArrays.get(2), Long.parseLong(bulkArrays.get(4)));
-                } 
-                else {
-                    storage.set(bulkArrays.get(1), bulkArrays.get(2));
+                        if (expiresAt <= 0) throw new IOException("Expiry must be a positive and larger than 0.");
+
+                        if (bulkArrays.get(3).toUpperCase().equalsIgnoreCase("EX")) {
+                            expiresAt = Math.multiplyExact(expiresAt, 1000L);
+                            storage.set(bulkArrays.get(1), bulkArrays.get(2), expiresAt);
+                        } 
+                        else if (bulkArrays.get(3).toUpperCase().equalsIgnoreCase("PX")) {
+                            storage.set(bulkArrays.get(1), bulkArrays.get(2), Long.parseLong(bulkArrays.get(4)));
+                        }
+                    } catch (NumberFormatException | ArithmeticException e) {
+                        System.out.println(e.getMessage());
+                    }
                 }
+                default -> throw new IOException("Incorrect SET command format.");
+            }
 
                 yield "+OK\r\n";
             }
