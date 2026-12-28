@@ -83,11 +83,15 @@ public class commandHandler {
             throw new IOException("RPUSH/LPUSH expects at least 3 arguments. RPUSH/LPUSH <list_name> <element_name>");
         }
 
+        String key = bulkArrays.get(1);
+        int resultingSize = storage.listSize(key);
+
         for (int i = 2; i < bulkArrays.size(); i++) {
-            storage.push(bulkArrays.get(1), bulkArrays.get(i), command.toUpperCase());
+            storage.push(key, bulkArrays.get(i), command.toUpperCase());
+            resultingSize++;
         }
-        
-        return ":" + storage.listSize(bulkArrays.get(1)) + NEW_LINE;
+
+        return ":" + resultingSize + NEW_LINE;
     }
 
     static public String handlePop(List<String> bulkArrays, RedisStore storage) throws IOException {
