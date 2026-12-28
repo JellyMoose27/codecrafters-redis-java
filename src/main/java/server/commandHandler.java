@@ -213,7 +213,7 @@ public class commandHandler {
             System.out.println("Attempting to retrieve value while blocking.");
 
             return """
-                   *2\r\n
+                   *2\r
                    $""" + keyLength + NEW_LINE + key + NEW_LINE + "$" + valueLength + NEW_LINE + value + NEW_LINE;
 
         } catch (InterruptedException e) {
