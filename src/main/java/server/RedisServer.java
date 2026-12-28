@@ -100,6 +100,11 @@ public class RedisServer {
                 yield commandHandler.handlePop(bulkArrays, storage);
             }
 
+            case "BLPOP" -> {
+                
+                yield commandHandler.handleBlockingPop(bulkArrays, storage);
+            }
+
             case "LRANGE" -> {
                 yield commandHandler.handleRange(bulkArrays, storage);
             }

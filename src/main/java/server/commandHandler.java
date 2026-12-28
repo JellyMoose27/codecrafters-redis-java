@@ -2,8 +2,8 @@ package server;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 public class commandHandler {
     static private final String NEW_LINE = "\r\n";
@@ -87,7 +87,7 @@ public class commandHandler {
             storage.push(bulkArrays.get(1), bulkArrays.get(i), command.toUpperCase());
         }
         
-        return ":" + storage.getList(bulkArrays.get(1)).size() + NEW_LINE;
+        return ":" + storage.listSize(bulkArrays.get(1)) + NEW_LINE;
     }
 
     static public String handlePop(List<String> bulkArrays, RedisStore storage) throws IOException {
@@ -106,8 +106,8 @@ public class commandHandler {
                 
                 try {
                     amount = Integer.parseInt(bulkArrays.get(2));
-                    if (amount > storage.getList(bulkArrays.get(1)).size()) 
-                        amount = storage.getList(bulkArrays.get(1)).size();
+                    if (amount > storage.listSize(bulkArrays.get(1))) 
+                        amount = storage.listSize(bulkArrays.get(1));
                 } catch (NumberFormatException e) {
                     throw new IOException("Value is not an integer and/or out of range.", e);
                 }
@@ -116,7 +116,9 @@ public class commandHandler {
 
                 while (arrayCount < amount) {
                     String poppedElement = storage.pop(bulkArrays.get(1));
-                    message += "$" + poppedElement.length() + NEW_LINE + poppedElement + NEW_LINE;
+                    // Does LPOP accept null elements?
+                    int byteLength = poppedElement.getBytes(StandardCharsets.UTF_8).length;
+                    message += "$" + byteLength + NEW_LINE + poppedElement + NEW_LINE;
                     arrayCount++;
                 }
 
@@ -135,7 +137,7 @@ public class commandHandler {
 
         int startIndex, endIndex;
         int arraySize = 0;
-        ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
+        ListState listToAdd = storage.getOrCreateListState(bulkArrays.get(1));
         String arrayMessage = "";
         
         try {
@@ -165,11 +167,14 @@ public class commandHandler {
             return "*0\r\n";
 
         if (endIndex >= listToAdd.size()) {
-            endIndex = listToAdd.indexOf(listToAdd.getLast());
+            endIndex = listToAdd.getLastIndex();
         }
 
-        for (int i = startIndex; i <= endIndex; i++) {
-            arrayMessage += "$" + listToAdd.get(i).length() + NEW_LINE + listToAdd.get(i) + NEW_LINE;
+        List<String> rangeList = listToAdd.range(startIndex, endIndex);
+
+        for (String element : rangeList) {
+            int byteLength = element.getBytes(StandardCharsets.UTF_8).length;
+            arrayMessage += "$" + byteLength + NEW_LINE + element + NEW_LINE;
             arraySize++;
         }
 
@@ -177,9 +182,40 @@ public class commandHandler {
     }
 
     static public String handleLen(List<String> bulkArrays, RedisStore storage) throws IOException {
-        ArrayList<String> listToAdd = storage.getList(bulkArrays.get(1));
-        if (listToAdd == null) return ":0\r\n";
-        return ":" + listToAdd.size() + NEW_LINE;
+        return ":" + storage.listSize(bulkArrays.get(1)) + NEW_LINE;
+    }
+
+    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException {
+        if (bulkArrays.size() != 3) throw new IOException("Incorrect BLPOP command format");
+
+        String key = bulkArrays.get(1);
+
+        try {
+            double timeout = Double.parseDouble(bulkArrays.get(2));
+
+            if (!Double.isFinite(timeout) || timeout != 0) {
+                throw new IOException("Only timeout 0 is supported.");
+            }
+        } catch (NumberFormatException e) {
+            throw new IOException("Invalid BLPOP timeout.", e);
+        }
+
+        try {
+            String value = storage.blockingPop(key);
+
+            int keyLength = key.getBytes(StandardCharsets.UTF_8).length;
+            int valueLength = value.getBytes(StandardCharsets.UTF_8).length;
+
+            return """
+                   *2\r
+                   $""" + keyLength + NEW_LINE + key + NEW_LINE + "$" + valueLength + NEW_LINE + value + NEW_LINE;
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("BLPOP was interrupted.", e);
+        } catch (ExecutionException e) {
+            throw new IOException("BLPOP failed while waiting.", e);
+        }
     }
 
  }

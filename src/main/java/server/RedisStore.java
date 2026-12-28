@@ -1,13 +1,13 @@
 package server;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 
 public class RedisStore {
     private final Map<String, StoredValue> values = new ConcurrentHashMap<>();
-    private final Map<String, ArrayList<String>> lists = new ConcurrentHashMap<>();
+    private final Map<String, ListState> lists = new ConcurrentHashMap<>();
 
     public void set(String key, String value) {
         values.put(key, new StoredValue(value, 0));
@@ -35,19 +35,14 @@ public class RedisStore {
     }
 
     public void push(String key, String value, String command) throws IOException {
-        ArrayList<String> listToAdd = lists.get(key);
-        if (listToAdd == null) {
-            // List does not exist, create a new one
-            listToAdd = new ArrayList<>();
-            lists.put(key, listToAdd);
-        }
+        ListState listToAdd = getOrCreateListState(key);
         // Otherwise add element into the existing list
         switch (command) {
             case "RPUSH" -> {
-                listToAdd.add(value);
+                listToAdd.push(value);
             }
             case "LPUSH" -> {
-                listToAdd.addFirst(value);
+                listToAdd.pushFirst(value);
             }
             default -> {
                 throw new IOException("Invalid command, expected RPUSH or LPUSH.");
@@ -55,17 +50,26 @@ public class RedisStore {
         }
     }
 
-    public String pop(String key) {
-        ArrayList<String> listToPop = lists.get(key);
-        if (listToPop == null || listToPop.isEmpty()) return null;
-
-        return listToPop.removeFirst();
+    public ListState getOrCreateListState(String key) {
+        return lists.computeIfAbsent(key, k -> new ListState());
     }
 
-    public ArrayList<String> getList(String key) {
-        ArrayList<String> listToGet = lists.get(key);
-        if (listToGet == null) return null;
+    public String pop(String key) {
+        ListState listToPop = lists.get(key);
+        if (listToPop == null) return null;
 
-        return listToGet;
+        return listToPop.pop();
+    }
+
+    public String blockingPop(String key) throws InterruptedException, ExecutionException {
+        ListState list = getOrCreateListState(key);
+        return list.popOrWait();
+    }
+
+    public int listSize(String key) {
+        ListState list = lists.get(key);
+        if (list == null) return 0;
+
+        return list.size();
     }
 }
