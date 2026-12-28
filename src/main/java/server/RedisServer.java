@@ -101,7 +101,6 @@ public class RedisServer {
             }
 
             case "BLPOP" -> {
-                
                 yield commandHandler.handleBlockingPop(bulkArrays, storage);
             }
 

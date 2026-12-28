@@ -134,6 +134,41 @@ public class commandHandler {
         
     }
 
+    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException {
+        if (bulkArrays.size() != 3) throw new IOException("Incorrect BLPOP command format");
+
+        String key = bulkArrays.get(1);
+
+        try {
+            double timeout = Double.parseDouble(bulkArrays.get(2));
+
+            if (!Double.isFinite(timeout) || timeout != 0) {
+                throw new IOException("Only timeout 0 is supported.");
+            }
+        } catch (NumberFormatException e) {
+            throw new IOException("Invalid BLPOP timeout.", e);
+        }
+
+        try {
+            String value = storage.blockingPop(key);
+
+            int keyLength = key.getBytes(StandardCharsets.UTF_8).length;
+            int valueLength = value.getBytes(StandardCharsets.UTF_8).length;
+
+            System.out.println("Attempting to retrieve value while blocking.");
+
+            return """
+                   *2\r
+                   $""" + keyLength + NEW_LINE + key + NEW_LINE + "$" + valueLength + NEW_LINE + value + NEW_LINE;
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("BLPOP was interrupted.", e);
+        } catch (ExecutionException e) {
+            throw new IOException("BLPOP failed while waiting.", e);
+        }
+    }
+    
     static public String handleRange(List<String> bulkArrays, RedisStore storage) throws IOException {
         if (bulkArrays.size() < 4) {
             throw new IOException("LRANGE expects 4 arguments. LRANGE <list_name> <start> <stop>");
@@ -189,39 +224,5 @@ public class commandHandler {
         return ":" + storage.listSize(bulkArrays.get(1)) + NEW_LINE;
     }
 
-    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException {
-        if (bulkArrays.size() != 3) throw new IOException("Incorrect BLPOP command format");
-
-        String key = bulkArrays.get(1);
-
-        try {
-            double timeout = Double.parseDouble(bulkArrays.get(2));
-
-            if (!Double.isFinite(timeout) || timeout != 0) {
-                throw new IOException("Only timeout 0 is supported.");
-            }
-        } catch (NumberFormatException e) {
-            throw new IOException("Invalid BLPOP timeout.", e);
-        }
-
-        try {
-            String value = storage.blockingPop(key);
-
-            int keyLength = key.getBytes(StandardCharsets.UTF_8).length;
-            int valueLength = value.getBytes(StandardCharsets.UTF_8).length;
-
-            System.out.println("Attempting to retrieve value while blocking.");
-
-            return """
-                   *2\r
-                   $""" + keyLength + NEW_LINE + key + NEW_LINE + "$" + valueLength + NEW_LINE + value + NEW_LINE;
-
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("BLPOP was interrupted.", e);
-        } catch (ExecutionException e) {
-            throw new IOException("BLPOP failed while waiting.", e);
-        }
-    }
 
  }
