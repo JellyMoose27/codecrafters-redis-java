@@ -2,9 +2,10 @@ package server;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import java.time.Duration;
+import java.util.concurrent.TimeoutException;
 
 public class commandHandler {
     static private final String NEW_LINE = "\r\n";
@@ -135,7 +136,7 @@ public class commandHandler {
         
     }
 
-    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException {
+    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException, TimeoutException {
         if (bulkArrays.size() != 3) throw new IOException("Incorrect BLPOP command format");
 
         String key = bulkArrays.get(1);

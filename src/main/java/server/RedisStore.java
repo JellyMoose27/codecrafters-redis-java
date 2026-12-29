@@ -1,11 +1,11 @@
 package server;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
-import java.time.Duration;
 
 public class RedisStore {
     private final Map<String, StoredValue> values = new ConcurrentHashMap<>();
