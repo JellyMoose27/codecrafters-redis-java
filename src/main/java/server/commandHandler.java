@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.time.Duration;
 
 public class commandHandler {
     static private final String NEW_LINE = "\r\n";
@@ -138,19 +139,16 @@ public class commandHandler {
         if (bulkArrays.size() != 3) throw new IOException("Incorrect BLPOP command format");
 
         String key = bulkArrays.get(1);
+        Duration timeout;
 
         try {
-            double timeout = Double.parseDouble(bulkArrays.get(2));
-
-            if (!Double.isFinite(timeout) || timeout != 0) {
-                throw new IOException("Only timeout 0 is supported.");
-            }
+            timeout = Duration.ofSeconds(Long.parseLong(bulkArrays.get(2)));
         } catch (NumberFormatException e) {
             throw new IOException("Invalid BLPOP timeout.", e);
         }
 
         try {
-            String value = storage.blockingPop(key);
+            String value = storage.blockingPop(key, timeout);
 
             int keyLength = key.getBytes(StandardCharsets.UTF_8).length;
             int valueLength = value.getBytes(StandardCharsets.UTF_8).length;

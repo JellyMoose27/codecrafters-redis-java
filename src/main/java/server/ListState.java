@@ -1,17 +1,20 @@
 package server;
 
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public class ListState {
     private final ArrayDeque<String> elements = new ArrayDeque<>();
     private final ArrayDeque<CompletableFuture<String>> waitingClients = new ArrayDeque<>();
 
-    public String popOrWait() throws InterruptedException, ExecutionException {
+    public String popOrWait(Duration timeout) throws InterruptedException, ExecutionException, TimeoutException {
         CompletableFuture<String> newFuture;
         synchronized (this) {
             if (elements.isEmpty()) {
@@ -21,7 +24,8 @@ public class ListState {
             else return elements.pollFirst();
         }
         try {
-            return newFuture.get();
+            if (timeout.isZero()) return newFuture.get();
+            return newFuture.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             synchronized (this) {
                 waitingClients.remove(newFuture);
