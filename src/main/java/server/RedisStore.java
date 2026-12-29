@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
 import java.time.Duration;
 
 public class RedisStore {
@@ -62,9 +63,14 @@ public class RedisStore {
         return listToPop.pop();
     }
 
-    public String blockingPop(String key, Duration timeout) throws InterruptedException, ExecutionException {
+    public String blockingPop(String key, Duration timeout) throws InterruptedException, ExecutionException, TimeoutException {
         ListState list = getOrCreateListState(key);
-        return list.popOrWait(timeout);
+        try {
+            return list.popOrWait(timeout);
+        }
+        catch (TimeoutException e) {
+            throw new TimeoutException(e.getMessage());
+        }
     }
 
     public int listSize(String key) {
