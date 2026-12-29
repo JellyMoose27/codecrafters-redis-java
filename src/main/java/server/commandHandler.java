@@ -136,7 +136,7 @@ public class commandHandler {
         
     }
 
-    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException, TimeoutException {
+    static public String handleBlockingPop(List<String> bulkArrays, RedisStore storage) throws IOException {
         if (bulkArrays.size() != 3) throw new IOException("Incorrect BLPOP command format");
 
         String key = bulkArrays.get(1);

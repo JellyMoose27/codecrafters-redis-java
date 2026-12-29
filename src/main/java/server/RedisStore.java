@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
 
 public class RedisStore {
     private final Map<String, StoredValue> values = new ConcurrentHashMap<>();
@@ -63,14 +62,9 @@ public class RedisStore {
         return listToPop.pop();
     }
 
-    public String blockingPop(String key, Duration timeout) throws InterruptedException, ExecutionException, TimeoutException {
+    public String blockingPop(String key, Duration timeout) throws InterruptedException, ExecutionException {
         ListState list = getOrCreateListState(key);
-        try {
-            return list.popOrWait(timeout);
-        }
-        catch (TimeoutException e) {
-            throw new TimeoutException(e.getMessage());
-        }
+        return list.popOrWait(timeout);
     }
 
     public int listSize(String key) {

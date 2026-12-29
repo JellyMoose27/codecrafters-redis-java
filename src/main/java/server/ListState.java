@@ -14,7 +14,7 @@ public class ListState {
     private final ArrayDeque<String> elements = new ArrayDeque<>();
     private final ArrayDeque<CompletableFuture<String>> waitingClients = new ArrayDeque<>();
 
-    public String popOrWait(Duration timeout) throws InterruptedException, ExecutionException, TimeoutException {
+    public String popOrWait(Duration timeout) throws InterruptedException, ExecutionException {
         CompletableFuture<String> newFuture;
         synchronized (this) {
             if (elements.isEmpty()) {
