@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
 
 public class commandHandler {
     static private final String NEW_LINE = "\r\n";
@@ -165,8 +164,6 @@ public class commandHandler {
 
             int keyLength = key.getBytes(StandardCharsets.UTF_8).length;
             int valueLength = value.getBytes(StandardCharsets.UTF_8).length;
-
-            System.out.println("Attempting to retrieve value while blocking.");
 
             return """
                    *2\r
