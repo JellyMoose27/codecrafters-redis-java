@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeoutException;
 
 public class RedisServer {
     private final int port;
@@ -23,7 +24,7 @@ public class RedisServer {
         this.storage = new RedisStore();
     }
 
-    public void start() {
+    public void start() throws TimeoutException {
         try (ServerSocket serverSocket = new ServerSocket(); 
         ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             
@@ -59,7 +60,11 @@ public class RedisServer {
                 // Use ExecutorService for learning purposes
                 // submit(Runnable task) -> submits a Runnable task for execution
                 executor.submit(() -> {
-                    handleClient(clientSocket);
+                    try {
+                        handleClient(clientSocket);
+                    } catch (TimeoutException ex) {
+                        System.getLogger(RedisServer.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                    }
                 });
             }
 
@@ -68,7 +73,7 @@ public class RedisServer {
         }
     }
 
-    public String handleCommand(List<String> bulkArrays) throws IOException {
+    public String handleCommand(List<String> bulkArrays) throws IOException, TimeoutException {
         if (bulkArrays == null || bulkArrays.isEmpty() || bulkArrays.getFirst() == null) {
             throw new IOException("Invalid command.");
         }
@@ -118,7 +123,7 @@ public class RedisServer {
         };
     }
 
-    public void handleClient(Socket clientSocket) {
+    public void handleClient(Socket clientSocket) throws TimeoutException {
         try (clientSocket) {
             InputStream input = clientSocket.getInputStream();
             OutputStream output = clientSocket.getOutputStream();
