@@ -143,13 +143,25 @@ public class commandHandler {
         Duration timeout;
 
         try {
-            timeout = Duration.ofSeconds(Long.parseLong(bulkArrays.get(2)));
+            double timeoutSeconds = Double.parseDouble(bulkArrays.get(2));
+
+            if (!Double.isFinite(timeoutSeconds) || timeoutSeconds < 0) {
+                throw new IOException("Invalid BLPOP timeout.");
+            }
+
+            long timeoutNanos = Math.round(timeoutSeconds * 1_000_000_000L);
+
+            timeout = Duration.ofNanos(timeoutNanos);
         } catch (NumberFormatException e) {
             throw new IOException("Invalid BLPOP timeout.", e);
         }
 
         try {
             String value = storage.blockingPop(key, timeout);
+
+            if (value == null) {
+                return "*-1\r\n";
+            }
 
             int keyLength = key.getBytes(StandardCharsets.UTF_8).length;
             int valueLength = value.getBytes(StandardCharsets.UTF_8).length;

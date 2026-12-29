@@ -25,41 +25,46 @@ public class ListState {
         }
         try {
             if (timeout.isZero()) return newFuture.get();
-            return newFuture.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            return newFuture.get(timeout.toNanos(), TimeUnit.NANOSECONDS);
+        } catch (TimeoutException e) {
+            synchronized (this) {
+                if (waitingClients.remove(newFuture)) return null;
+                
+                // A push already claimed this waiter.
+                // It must have completed the future before releasing the lock.
+                return newFuture.get();
+            }
         } catch (InterruptedException e) {
             synchronized (this) {
-                waitingClients.remove(newFuture);
+                waitingClients.remove(newFuture);                
             }
+
             throw e;
         }
     }
 
     public void push(String value) {
-        CompletableFuture<String> oldestWaiter = null;
         synchronized (this) {
             if (waitingClients.isEmpty()) {
                 elements.addLast(value);
             }
             else {
-                oldestWaiter = waitingClients.pollFirst();
+                CompletableFuture<String> oldestWaiter = waitingClients.pollFirst();
+                oldestWaiter.complete(value);
             }
         }
-        if (oldestWaiter != null)
-            oldestWaiter.complete(value);
     }
 
     public void pushFirst(String value) {
-        CompletableFuture<String> oldestWaiter = null;
         synchronized (this) {
             if (waitingClients.isEmpty()) {
                 elements.addFirst(value);
             }
             else {
-                oldestWaiter = waitingClients.pollFirst();
+                CompletableFuture<String> oldestWaiter = waitingClients.pollFirst();
+                oldestWaiter.complete(value);
             }
         }
-        if (oldestWaiter != null)
-            oldestWaiter.complete(value);
     }
 
     public synchronized String pop() {
