@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutionException;
 public class RedisStore {
     private final Map<String, StoredValue> values = new ConcurrentHashMap<>();
     private final Map<String, ListState> lists = new ConcurrentHashMap<>();
+    private final Map<String, RedisStream> stream = new ConcurrentHashMap<>();
 
     public void set(String key, String value) {
         values.put(key, new StoredValue(value, 0));
@@ -74,34 +75,18 @@ public class RedisStore {
         return list.size();
     }
 
-    // public Boolean isSet(String value) {
-
-    // }
-
-    // public Boolean isZSet(String value) {
-
-    // }
-
-    // public Boolean isHash(String value) {
-
-    // }
-
-    // public Boolean isStream(String value) {
-
-    // }
-
-    // public Boolean isVectorset(String value) {
-
-    // }
-
     public String getType(String value) {
         if (lists.containsKey(value)) return "list";
         // if (isSet(value)) return "set";
         // if (isZSet(value)) return "zset";
         // if (isHash(value)) return "hash";
-        // if (isStream(value)) return "stream";
+        if (stream.containsKey(value)) return "stream";
         // if (isVectorset(value)) return "vectorset";
         if (values.containsKey(value)) return "string";
         return "none";
+    }
+
+    public RedisStream getStream(String value, String id) {
+        return stream.computeIfAbsent(value, k -> new RedisStream(id));
     }
 }

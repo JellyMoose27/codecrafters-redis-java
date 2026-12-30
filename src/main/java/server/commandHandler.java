@@ -242,4 +242,18 @@ public class commandHandler {
         return "+" + type + NEW_LINE;
     }
 
+    static public String handleXAdd(List<String> bulkArrays, RedisStore storage) throws IOException {
+        if (bulkArrays.size() < 5) throw new IOException("XADD expects at least one key-value pair argument.");
+
+        RedisStream stream = storage.getStream(bulkArrays.get(1), bulkArrays.get(2));
+
+        for (Integer i = 3; i < bulkArrays.size(); i += 2) {
+            String key = bulkArrays.get(i);
+            String value = bulkArrays.get(i + 1);
+            stream.addToStream(key, value);
+        }
+
+        return stream.getId();
+    }
+
  }

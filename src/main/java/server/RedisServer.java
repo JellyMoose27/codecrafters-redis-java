@@ -116,6 +116,10 @@ public class RedisServer {
                 yield commandHandler.handleType(bulkArrays, storage);
             }
 
+            case "XADD" -> {
+                yield commandHandler.handleXAdd(bulkArrays, storage);
+            }
+
             default -> {
                 throw new IOException("Unknown command: " + command);
             }
