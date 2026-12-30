@@ -73,4 +73,35 @@ public class RedisStore {
 
         return list.size();
     }
+
+    // public Boolean isSet(String value) {
+
+    // }
+
+    // public Boolean isZSet(String value) {
+
+    // }
+
+    // public Boolean isHash(String value) {
+
+    // }
+
+    // public Boolean isStream(String value) {
+
+    // }
+
+    // public Boolean isVectorset(String value) {
+
+    // }
+
+    public String getType(String value) {
+        if (lists.containsKey(value)) return "list";
+        // if (isSet(value)) return "set";
+        // if (isZSet(value)) return "zset";
+        // if (isHash(value)) return "hash";
+        // if (isStream(value)) return "stream";
+        // if (isVectorset(value)) return "vectorset";
+        if (values.containsKey(value)) return "string";
+        return "none";
+    }
 }

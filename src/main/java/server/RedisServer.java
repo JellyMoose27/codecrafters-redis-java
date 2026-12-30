@@ -112,6 +112,10 @@ public class RedisServer {
                 yield commandHandler.handleLen(bulkArrays, storage);
             }
 
+            case "TYPE" -> {
+                yield commandHandler.handleType(bulkArrays, storage);
+            }
+
             default -> {
                 throw new IOException("Unknown command: " + command);
             }

@@ -232,5 +232,14 @@ public class commandHandler {
         return ":" + storage.listSize(bulkArrays.get(1)) + NEW_LINE;
     }
 
+    static public String handleType(List<String> bulkArrays, RedisStore storage) throws IOException {
+        if (bulkArrays.size() != 2 || bulkArrays.get(1) == null) {
+            throw new IOException("TYPE expects one non-null key.");
+        }
+
+        String type = storage.getType(bulkArrays.get(1));
+
+        return "+" + type + NEW_LINE;
+    }
 
  }
