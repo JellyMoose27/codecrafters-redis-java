@@ -253,7 +253,7 @@ public class commandHandler {
             stream.addToStream(key, value);
         }
 
-        return stream.getId();
+        return "$" + stream.getId().length() + NEW_LINE + stream.getId() + NEW_LINE;
     }
 
  }
