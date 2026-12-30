@@ -250,6 +250,7 @@ public class commandHandler {
         for (Integer i = 3; i < bulkArrays.size(); i += 2) {
             String key = bulkArrays.get(i);
             String value = bulkArrays.get(i + 1);
+            if (value == null) throw new IOException("Expected value after key argument.");
             stream.addToStream(key, value);
         }
 
