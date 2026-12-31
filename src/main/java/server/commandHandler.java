@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class commandHandler {
     static private final String NEW_LINE = "\r\n";
@@ -246,16 +248,38 @@ public class commandHandler {
         if ((bulkArrays.size() - 3) % 2 != 0 || bulkArrays.size() < 5) 
             throw new IOException("XADD expects at least one key-value pair argument.");
 
-        RedisStream stream = storage.getStream(bulkArrays.get(2));
+        // Extract stream key and entry ID
+        String streamKey = bulkArrays.get(1);
+        String entryId = bulkArrays.get(2);
 
-        for (Integer i = 3; i < bulkArrays.size(); i += 2) {
-            String key = bulkArrays.get(i);
-            String value = bulkArrays.get(i + 1);
-            if (value == null) throw new IOException("Expected value after key argument.");
-            stream.add(key, value, bulkArrays.get(2));
+        if (streamKey == null || entryId == null) {
+            throw new IOException("Stream key and ID cannot be null.");
         }
 
-        return "$" + stream.getId().length() + NEW_LINE + stream.getId() + NEW_LINE;
+        // Collect field-value pairs
+        Map<String, String> fields = new HashMap<>();
+
+        for (int i = 3; i < bulkArrays.size(); i += 2) {
+            String field = bulkArrays.get(i);
+            String value = bulkArrays.get(i + 1);
+
+            if (field == null || value == null) {
+                throw new IOException("Field names and values cannot be null.");
+            }
+
+            fields.put(field, value);
+        }
+
+        // Retrieve or create stream
+        RedisStream stream = storage.getStream(streamKey);
+
+        // Append one entry containing all fields
+        String newId = stream.appendEntry(entryId, fields);
+
+        // Return the new entry ID as a RESP bulk string
+        int byteLength = newId.getBytes(StandardCharsets.UTF_8).length;
+
+        return "$" + byteLength + NEW_LINE + newId + NEW_LINE;
     }
 
  }
