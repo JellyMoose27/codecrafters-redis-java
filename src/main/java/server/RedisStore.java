@@ -82,11 +82,11 @@ public class RedisStore {
         // if (isHash(value)) return "hash";
         if (stream.containsKey(value)) return "stream";
         // if (isVectorset(value)) return "vectorset";
-        if (values.containsKey(value)) return "string";
+        if (get(value) != null) return "string";
         return "none";
     }
 
-    public RedisStream getStream(String value, String id) {
-        return stream.computeIfAbsent(value, k -> new RedisStream(id));
+    public RedisStream getStream(String value) {
+        return stream.computeIfAbsent(value, k -> new RedisStream());
     }
 }
