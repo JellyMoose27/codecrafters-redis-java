@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RedisStream {
+    //TODO: Add more features for Stream
     private final Map<String, StreamEntry> entries = new ConcurrentHashMap<>();
     private String latestIdentity = null;
 
